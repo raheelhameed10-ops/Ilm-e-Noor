@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UK Education Pathways — Academic vs Apprenticeship</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #5B4FCF;
+    --purple-light: #EEE8FF;
+    --purple-mid: #C4B8F8;
+    --teal: #0D8E6C;
+    --teal-light: #E0F5ED;
+    --teal-mid: #7DCFB6;
+    --amber: #D97706;
+    --amber-light: #FEF3C7;
+    --ink: #1A1A2E;
+    --ink-muted: #5A5A7A;
+    --border: #E2E0F0;
+    --bg: #FAFAF8;
+    --white: #FFFFFF;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 40px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 16px;
+    color: var(--ink-muted);
+    font-weight: 300;
+  }
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .badge.academic { background: var(--purple-light); color: var(--purple); }
+  .badge.apprentice { background: var(--teal-light); color: var(--teal); }
+
+  /* ===== COLUMN HEADERS ===== */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .col-header {
+    padding: 12px 16px;
+    border-radius: 10px;
+    text-align: center;
+  }
+  .col-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .col-header p {
+    font-size: 13px;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+  .col-header.academic { background: var(--purple); color: white; }
+  .col-header.apprentice { background: var(--teal); color: white; }
+
+  /* ===== TIMELINE ROWS ===== */
+  .timeline { display: flex; flex-direction: column; gap: 4px; }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .age-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 4px;
+  }
+  .age-block .age {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .age-block .age-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  .stage-card {
+    border-radius: 8px;
+    padding: 12px 16px;
+    position: relative;
+  }
+  .stage-card.academic {
+    background: var(--purple-light);
+    border: 1px solid var(--purple-mid);
+  }
+  .stage-card.apprentice {
+    background: var(--teal-light);
+    border: 1px solid var(--teal-mid);
+  }
+  .stage-card.shared {
+    background: #F5F5FA;
+    border: 1px solid var(--border);
+  }
+  .stage-card h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .stage-card.academic h4 { color: var(--purple); }
+  .stage-card.apprentice h4 { color: var(--teal); }
+  .stage-card.shared h4 { color: var(--ink); }
+  .stage-card p {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  .stage-card .level-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+  }
+  .academic .level-pill { background: var(--purple); color: white; }
+  .apprentice .level-pill { background: var(--teal); color: white; }
+  .shared .level-pill { background: var(--ink); color: white; }
+
+  /* Arrow connector */
+  .arrow-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 12px;
+    height: 20px;
+  }
+  .arrow-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  /* Split marker */
+  .split-marker {
+    text-align: center;
+    margin: 6px 0;
+    position: relative;
+  }
+  .split-marker span {
+    background: var(--bg);
+    padding: 4px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ===== OUTCOME CARDS ===== */
+  .outcomes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .outcome-card {
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .outcome-card.academic { background: var(--purple); color: white; }
+  .outcome-card.apprentice { background: var(--teal); color: white; }
+  .outcome-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .outcome-card ul {
+    list-style: none;
+    font-size: 15px;
+    line-height: 2;
+    opacity: 0.92;
+  }
+  .outcome-card ul li::before { content: "✓  "; font-weight: 600; }
+
+  /* ===== COMPARISON TABLE ===== */
+  .comparison-section {
+    margin-top: 28px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .comparison-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+    padding: 16px 20px;
+    background: var(--ink);
+    color: white;
+    letter-spacing: -0.2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: left;
+  }
+  thead th:nth-child(1) { background: #F0EFF8; color: var(--ink-muted); width: 28%; }
+  thead th:nth-child(2) { background: var(--purple-light); color: var(--purple); width: 36%; }
+  thead th:nth-child(3) { background: var(--teal-light); color: var(--teal); width: 36%; }
+  tbody tr { border-top: 1px solid var(--border); }
+  tbody tr:nth-child(even) td { background: #FAFAFA; }
+  tbody td {
+    padding: 11px 16px;
+    font-size: 14px;
+    vertical-align: middle;
+    line-height: 1.5;
+  }
+  tbody td:nth-child(1) { color: var(--ink-muted); font-weight: 500; }
+  tbody td:nth-child(2) { color: var(--ink); }
+  tbody td:nth-child(3) { color: var(--ink); }
+  .highlight-cell { font-weight: 600; }
+  .green { color: var(--teal); }
+  .purple-text { color: var(--purple); }
+
+  /* ===== LEVELS LEGEND ===== */
+  .levels-section {
+    margin-top: 24px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .levels-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 21px;
+    padding: 14px 20px;
+    background: var(--teal);
+    color: white;
+  }
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .level-item {
+    padding: 14px 16px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .level-item:nth-child(3n) { border-right: none; }
+  .level-item .lnum {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .level-item .lname {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 3px 0;
+  }
+  .level-item .leq {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { padding: 20px; background: white; }
+    .stage-card, .outcome-card, .comparison-section, .levels-section { break-inside: avoid; }
+    @page { margin: 15mm; size: A4; }
+  }
+
+  .print-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 24px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+  }
+  .print-btn:hover { background: #2a2a4a; }
+  @media print { .print-btn { display: none; } }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 Print / Save as PDF</button>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>UK Education Pathways</h1>
+  <p>A complete comparison from secondary school to career — Academic Route vs Apprenticeship Route</p>
+  <div class="badge-row">
+    <span class="badge academic">🎓 Academic (School → University)</span>
+    <span class="badge apprentice">🔧 Apprenticeship (Work + Training)</span>
+  </div>
+</div>
+
+<!-- COLUMN HEADERS -->
+<div class="col-headers">
+  <div></div>
+  <div class="col-header academic">
+    <h3>Academic Route</h3>
+    <p>School → Sixth Form → University</p>
+  </div>
+  <div class="col-header apprentice">
+    <h3>Apprenticeship Route</h3>
+    <p>School → Employer-Led Training</p>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="timeline">
+
+  <!-- Age 11–16: SHARED -->
+  <div class="stage-row">
+    <div class="age-block">
+      <span class="age">11–16</span>
+      <span class="age-label">Age</span>
+    </div>
+    <div class="stage-card shared" style="grid-column: span 1;">
+      <span class="level-pill shared" style="background:#1A1A2E; color:white;">Year 7–11</span>
+      <h4>Secondary School</h4>
+      <p>Core subjects: Maths, English, Sciences, Humanities, Languages. GCSEs taken at end of Year 11 (age 15–16). Minimum grades required in Maths and English.</p>
+    </div>
+    <div class="stage-card shared">
+      <span class="level-pill shared" style="background:#1A1A2E; color:white;">Year 7–11</span>
+      <h4>Secondary School</h4>
+      <p>Same as academic route — both paths start here. GCSE results (especially grades 4–9 in English and Maths) will determine options at 16.</p>
+    </div>
+  </div>
+
+  <!-- SPLIT MARKER -->
+  <div class="arrow-row">
+    <div class="arrow-cell"></div>
+    <div class="arrow-cell">↓</div>
+    <div class="arrow-cell">↓</div>
+  </div>
+  <div class="split-marker">
+    <span>↙ Pathways diverge at age 16 ↘</span>
+  </div>
+  <div class="arrow-row">
+    <div class="arrow-cell"></div>
+    <div class="arrow-cell">↓</div>
+    <div class="arrow-cell">↓</div>
+  </div>
+
+  <!-- Age 16–18 -->
+  <div class="stage-row">
+    <div class="age-block">
+      <span class="age">16–18</span>
+      <span class="age-label">Age</span>
+    </div>
+    <div class="stage-card academic">
+      <span class="level-pill">Year 12–13 · Level 3</span>
+      <h4>Sixth Form / Further Education College</h4>
+      <p>Study A-Levels (2–4 subjects) or BTEC Level 3. Full-time education. University application via UCAS begins in Year 13. No income — student is in full-time study.</p>
+    </div>
+    <div class="stage-card apprentice">
+      <span class="level-pill">Intermediate Apprenticeship · Level 2</span>
+      <h4>First Apprenticeship (if starting at 16)</h4>
+      <p>Equivalent to 5 GCSEs grade A–C. Work 4 days/week + 1 day college training. Paid national minimum apprenticeship wage (£7.55+/hr). Industries: retail, admin, childcare, hospitality, construction.</p>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-cell"></div>
+    <div class="arrow-cell">↓</div>
+    <div class="arrow-cell">↓</div>
+  </div>
+
+  <!-- Age 18 -->
+  <div class="stage-row">
+    <div class="age-block">
+      <span class="age">18</span>
+      <span class="age-label">Age</span>
+    </div>
+    <div class="stage-card academic">
+      <span class="level-pill">University Entry</span>
+      <h4>University Application (UCAS)</h4>
+      <p>A-Level results released in August. Conditional offers confirmed. Start 3–4 year undergraduate degree. Take out Tuition Fee Loan (£9,535/yr) + Maintenance Loan.</p>
+    </div>
+    <div class="stage-card apprentice">
+      <span class="level-pill">Advanced Apprenticeship · Level 3</span>
+      <h4>Advanced Apprenticeship</h4>
+      <p>Equivalent to A-Levels. Eligible to start this after GCSEs or after a Level 2 apprenticeship. Salary typically £14,000–£20,000/yr. Industries: engineering, IT, finance, healthcare, law.</p>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-cell"></div>
+    <div class="arrow-cell">↓</div>
+    <div class="arrow-cell">↓</div>
+  </div>
+
+  <!-- Age 18–21 -->
+  <div class="stage-row">
+    <div class="age-block">
+      <span class="age">18–21</span>
+      <span class="age-label">Age</span>
+    </div>
+    <div class="stage-card academic">
+      <span class="level-pill">Year 1–3 · Level 6</span>
+      <h4>Undergraduate Degree (Bachelor's)</h4>
+      <p>BSc / BA / BEng — typically 3 years. Full-time university life: lectures, seminars, independent study. Limited part-time work. Accumulating ~£45,000–£60,000 in student loan debt.</p>
+    </div>
+    <div class="stage-card apprentice">
+      <span class="level-pill">Higher &amp; Degree Apprenticeship · Level 4–6</span>
+      <h4>Higher / Degree Apprenticeship</h4>
+      <p>Level 4–5: Foundation Degree equivalent (1–2 yrs). Level 6: Full Bachelor's Degree — employer and government pay all tuition fees. Salary £18,000–£30,000/yr while studying. Zero debt accrued.</p>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-cell"></div>
+    <div class="arrow-cell">↓</div>
+    <div class="arrow-cell">↓</div>
+  </div>
+
+  <!-- Age 21+ -->
+  <div class="stage-row">
+    <div class="age-block">
+      <span class="age">21–23</span>
+      <span class="age-label">Age</span>
+    </div>
+    <div class="stage-card academic">
+      <span class="level-pill">Graduate</span>
+      <h4>Enter the Job Market</h4>
+      <p>Degree awarded. Begin job search (graduate schemes, entry-level roles). Start student loan repayments once earning over £25,000/yr. Strong theoretical foundation, limited work experience.</p>
+    </div>
+    <div class="stage-card apprentice">
+      <span class="level-pill">Qualified Professional · Level 6+</span>
+      <h4>Fully Employed + Qualified</h4>
+      <p>Already employed with 5–6 years of real work experience. Full degree or professional qualification. No student debt. Strong industry network. Can progress to Masters Degree Apprenticeship (Level 7).</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- OUTCOME CARDS -->
+<div class="outcomes">
+  <div class="outcome-card academic">
+    <h3>Academic Route — Summary</h3>
+    <ul>
+      <li>Traditional route with university campus experience</li>
+      <li>Strong theoretical and research skills</li>
+      <li>Wide range of subject choices</li>
+      <li>Access to top-tier universities (Oxbridge, Russell Group)</li>
+      <li>Total time: ~7 years (age 16 to 23)</li>
+      <li>Average debt: £45,000–£60,000+</li>
+      <li>Income starts: age 22–23</li>
+    </ul>
+  </div>
+  <div class="outcome-card apprentice">
+    <h3>Apprenticeship Route — Summary</h3>
+    <ul>
+      <li>Earn a salary from day one — no debt</li>
+      <li>Real workplace experience from age 16</li>
+      <li>Tuition fully funded by employer + government</li>
+      <li>Same degree (Level 6) as university graduates</li>
+      <li>Total time: 5–6 years (Degree Apprenticeship)</li>
+      <li>No student loan — zero debt</li>
+      <li>Income starts: immediately at age 16–18</li>
+    </ul>
+  </div>
+</div>
+
+<!-- COMPARISON TABLE -->
+<div class="comparison-section">
+  <h2>Head-to-Head Comparison</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Factor</th>
+        <th>🎓 Academic Route</th>
+        <th>🔧 Apprenticeship Route</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Earning starts</td>
+        <td>Age 22–23 after graduation</td>
+        <td class="highlight-cell green">Age 16 — salary from day one</td>
+      </tr>
+      <tr>
+        <td>Degree obtained</td>
+        <td>Yes — Bachelor's (Level 6)</td>
+        <td>Yes — up to Level 6 or Level 7 Masters</td>
+      </tr>
+      <tr>
+        <td>Student debt</td>
+        <td class="purple-text">£45,000 – £60,000+ typical</td>
+        <td class="highlight-cell green">None — fully funded</td>
+      </tr>
+      <tr>
+        <td>Who pays fees</td>
+        <td>Student (via government loan)</td>
+        <td class="highlight-cell green">Employer + Government (Apprenticeship Levy)</td>
+      </tr>
+      <tr>
+        <td>Work experience</td>
+        <td>Limited — mostly theory-based</td>
+        <td class="highlight-cell green">5–6 years hands-on industry experience</td>
+      </tr>
+      <tr>
+        <td>Social experience</td>
+        <td class="highlight-cell purple-text">University campus life, societies, sports</td>
+        <td>Professional workplace environment from 16</td>
+      </tr>
+      <tr>
+        <td>Industry network</td>
+        <td>Builds through placements &amp; internships</td>
+        <td class="highlight-cell green">Built from day one within employer</td>
+      </tr>
+      <tr>
+        <td>Flexibility</td>
+        <td class="highlight-cell purple-text">Wide subject choice; change direction</td>
+        <td>Tied to employer; sector-specific</td>
+      </tr>
+      <tr>
+        <td>Top employers</td>
+        <td>Open to all graduates</td>
+        <td>NHS, KPMG, Rolls-Royce, Google, Deloitte, BT</td>
+      </tr>
+      <tr>
+        <td>Further study</td>
+        <td>Masters, PhD available after degree</td>
+        <td>Level 7 Masters Apprenticeship available</td>
+      </tr>
+      <tr>
+        <td>Total time (to Level 6)</td>
+        <td>~7 years (age 16–23)</td>
+        <td class="highlight-cell green">~5–6 years (age 16–22)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- APPRENTICESHIP LEVELS GUIDE -->
+<div class="levels-section">
+  <h2>Apprenticeship Levels at a Glance</h2>
+  <div class="levels-grid">
+    <div class="level-item">
+      <div class="lnum">Level 2</div>
+      <div class="lname">Intermediate Apprenticeship</div>
+      <div class="leq">Equivalent to 5 GCSEs (grades A–C)</div>
+    </div>
+    <div class="level-item">
+      <div class="lnum">Level 3</div>
+      <div class="lname">Advanced Apprenticeship</div>
+      <div class="leq">Equivalent to 2 A-Levels</div>
+    </div>
+    <div class="level-item">
+      <div class="lnum">Level 4–5</div>
+      <div class="lname">Higher Apprenticeship</div>
+      <div class="leq">Equivalent to Foundation Degree / HND</div>
+    </div>
+    <div class="level-item">
+      <div class="lnum">Level 6</div>
+      <div class="lname">Degree Apprenticeship</div>
+      <div class="leq">Full Bachelor's Degree (BSc/BA/BEng)</div>
+    </div>
+    <div class="level-item">
+      <div class="lnum">Level 7</div>
+      <div class="lname">Masters Degree Apprenticeship</div>
+      <div class="leq">Equivalent to a Master's degree (MSc/MBA)</div>
+    </div>
+    <div class="level-item" style="border-right:none;">
+      <div class="lnum">All Levels</div>
+      <div class="lname">Funded by Employer + Government</div>
+      <div class="leq">No tuition cost to the apprentice</div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Source: UK Government (gov.uk) — Education &amp; Apprenticeships</span>
+  <span>Both routes can lead to the same careers. Choose what suits your goals.</span>
+</div>
+
+</body>
+</html>
